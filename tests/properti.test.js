@@ -9,6 +9,7 @@ import { muatMedan } from '../public/js/dunia/medan.js';
 import { buatSki } from '../public/js/fisika/ski.js';
 import { buatPermainan } from '../public/js/inti/permainan.js';
 import { uniformBersama } from '../public/js/render/bersama.js';
+import { uniformProperti } from '../public/js/render/properti/bahan.js';
 import { AtlasTulisan, siapkanHuruf, teksPolos } from '../public/js/render/properti/tulisan.js';
 import { RESEP } from '../public/js/render/properti/resep.js';
 import { buatProperti } from '../public/js/render/properti.js';
@@ -119,6 +120,20 @@ test('teras di atas salju, roda meriam menapak lereng, dan tiap jalur berlereng 
     for (const [x, z] of [[-0.95, 0.75], [0.95, 0.75], [0, -1.1]]) { v.set(x, -0.08, z).applyMatrix4(e); const celah = v.y - medan.tinggi(v.x, v.z); assert.ok(Math.abs(celah) < 0.2, `roda ${celah.toFixed(2)} m dari salju di ${g.x.toFixed(0)}, ${g.z.toFixed(0)}`); }
   }
   assert.ok(data.filter((q) => q.jenis === 'tombakSalju').length < 100, 'plafon tombak salju tidak tercapai');
+});
+
+test('salju turun dibuang di dalam tiap rumah start dan balai gondola, tidak di luar mulut dan di atas atapnya', () => {
+  const beratap = ([x, z], y) => uniformProperti.uRuang.value.some((m) => Math.max(...new Vector3(x, y, z).applyMatrix4(m).toArray().map(Math.abs)) < 1);
+  for (const o of start) {
+    const y = medan.tinggi(o.x, o.z);
+    for (const z of [0.6, 2, 3.6]) for (const x of [-1.5, 1.5]) assert.equal(beratap(di(o, x, z), y + 1.5), !!o.pondok, `${o.teks} ${x}, ${z}`);
+    for (const [x, z, dy] of [[0, -0.3, 1.5], [0, 4.6, 1.5], [2.2, 2, 1.5], [0, 2, 6]]) assert.ok(!beratap(di(o, x, z), y + dy), `luar ${x}, ${z}, ${dy}`);
+  }
+  const l = lift.ambilLift('gondola');
+  for (const [p, arah, sisi, y] of [[l.data.bawah, l.arah, 1, l.yBawah - l.J.hS], [l.data.atas, l.arah + Math.PI, -1, l.yAtas - l.J.hS]]) {
+    for (const z of [-23, -8, 8]) for (const x of [-6, 8.5]) assert.ok(beratap(di(p, x * sisi, z, arah), y + 2), `balai ${x}, ${z}`);
+    for (const [x, z, dy] of [[1, 9, 2], [1, -24.5, 2], [10, -8, 2], [1, -8, 9]]) assert.ok(!beratap(di(p, x * sisi, z, arah), y + dy), `luar balai ${x}, ${z}, ${dy}`);
+  }
 });
 
 test('atlas: semua gawang lomba tergambar saat muat, dan atlas penuh atau huruf gagal tidak menghentikan game', async () => {

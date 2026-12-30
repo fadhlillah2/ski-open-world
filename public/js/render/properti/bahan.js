@@ -19,6 +19,7 @@ const uniformProperti = {
   uLampu: { value: 0 },
   uSalju: { value: 0.75 }, // banyaknya salju di sisi atas benda
   uBalai: { value: [new THREE.Vector4(0, 1e7, 0, 1), new THREE.Vector4(0, 1e7, 0, 1)] }, // balai gondola: x, z pusat, arah sumbu panjangnya
+  uRuang: { value: Array.from({ length: 4 }, () => new THREE.Matrix4().makeTranslation(0, 1e7, 0)) }, // ruang beratap yang tak dimasuki salju turun (2 balai gondola, 2 rumah start): dunia ke kotak -1..1
   uRime: { value: new THREE.Vector4(1, 0, 0, 0) }, // xyz: arah datang angin, w: tebal salju tempel
 };
 export { uniformProperti };

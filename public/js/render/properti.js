@@ -97,6 +97,12 @@ export async function buatProperti({ scene, renderer, medan, lift: sistem, tabra
     const c = Math.cos(ry), s = Math.sin(ry);
     for (const [dx, dz, hw, hd, r, tinggi] of daftar) h.padat.push(tabrakan.tambah({ x: x + dx * c + dz * s, z: z - dx * s + dz * c, arah: ry, hw, hd, r, jenis, tinggi, ...(id === undefined ? {} : { id }) }));
   }
+  // Ruang beratap di kerangka benda: pusat (dx, dz), setengah lebar, tinggi atap, setengah panjang.
+  let nRuang = 0;
+  function naungi(x, y, z, ry, dx, dz, hw, atap, hd) {
+    const { value } = Bahan.uniformProperti.uRuang;
+    value[nRuang++ % value.length].fromArray(tegak(x, y, z, ry)).multiply(new THREE.Matrix4().makeScale(hw, atap, hd).setPosition(dx, 0, dz)).invert();
+  }
   // Lembar bertulisan: pusat, arah hadap, ukuran, petak atlas.
   function lembar(h, x, y, z, ry, w, t, uv, sudut = KOTAK) { const l = { x, y, z, ry, w, t, uv, sudut }; h.tulis.push(l); return l; }
   // Lembar di kerangka benda: (dx, dy, dz) dari asal benda berarah ry, menghadap -Z benda bila hadap=0.
@@ -365,6 +371,7 @@ export async function buatProperti({ scene, renderer, medan, lift: sistem, tabra
       const L = o.lebar ?? 10, T = o.tinggi ?? 4.2, kaki = [-1, 1].map((k) => Y(o.x + Math.cos(o.arah) * k * L / 2, o.z - Math.sin(o.arah) * k * L / 2)), y = Math.max(Y(o.x, o.z), ...kaki.map((k) => k - 0.3));
       const m = new THREE.Matrix4().fromArray(tegak(o.x, y, o.z, o.arah)), naik = Math.max(0, Y(o.x + Math.sin(o.arah) * 4, o.z + Math.cos(o.arah) * 4) - y);
       [[0, 0, 60], [1, 60, 900]].forEach(([lod, dari, sampai]) => { const g = Benda.gawang(L, T, !!o.pondok, kaki.map((k) => k - y), naik)(lod).geometri(); g.applyMatrix4(m); g.computeBoundingSphere(); jalaDari(h, g, bahan.padat, sampai, { dari, bayang: true }); });
+      if (o.pondok) naungi(o.x, y, o.z, o.arah, 0, 2.1, 1.66, 2.35 + 0.95 * naik, 1.85);
       const uv = tulisanGawang(o);
       for (const [dz, hadap] of [[0.195, PI], [-0.195, 0]]) lembarDi(h, o.x, y, o.z, o.arah, 0, T - 0.2, dz, hadap, L - 0.5, 1.0, uv);
       pepat(h, 'gawang', o.x, o.z, o.arah, [[-L / 2, 0, 0.31, 0.31, 0, T], [L / 2, 0, 0.31, 0.31, 0, T], ...(o.pondok ? [[-1.6, 2.1, 0.06, 1.5, 0, 2.5], [1.6, 2.1, 0.06, 1.5, 0, 2.5]] : [])]);
@@ -408,6 +415,7 @@ export async function buatProperti({ scene, renderer, medan, lift: sistem, tabra
         ratakanLantai(ambil(`stasiun-gondola-${ujung}`), x, y, z, ry);
         const c = Math.cos(ry), s = Math.sin(ry);
         Bahan.uniformProperti.uBalai.value[ujung].set(x + 1.3 * cermin * c - 7.65 * s, z - 1.3 * cermin * s - 7.65 * c, -s, -c);
+        naungi(x, y, z, ry, 1.3 * cermin, -7.65, 7.4, 6.5, 15.8);
         const uv = Tulisan.teksPolos(atlas, nama, { w: 900, h: 110, latar: '#4a2e1a', warna: '#f3e7cf' });
         for (const [dz, hadap] of [[8.66, PI], [-23.91, 0]]) lembarDi(tetap, x, y, z, ry, 1.3 * cermin, 5.98, dz, hadap, 8.2, 1.0, uv);
       } else if (l.jenis === 'kursi') {

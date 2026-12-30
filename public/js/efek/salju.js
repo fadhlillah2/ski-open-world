@@ -13,12 +13,13 @@ import {
   OneMinusSrcAlphaFactor, Scene, ShaderMaterial, SrcColorFactor, Vector2, Vector3, WebGLRenderTarget, ZeroFactor,
 } from 'three';
 import { uniformBersama } from '../render/bersama.js';
+import { uniformProperti } from '../render/properti/bahan.js';
 import { JENIS, buatJejak } from './jejak.js';
 
 const MUTU_SALJU = {
-  tinggi: { butir: 8192, kabut: 3584, turun: 9000, resolusiJejak: 4096, laju: 1 },
-  sedang: { butir: 5120, kabut: 2048, turun: 5500, resolusiJejak: 3072, laju: 0.65 },
-  ringan: { butir: 3072, kabut: 1024, turun: 3000, resolusiJejak: 2048, laju: 0.35 },
+  tinggi: { butir: 8192, kabut: 3584, turun: 9000, kristal: 1800, resolusiJejak: 4096, laju: 1 },
+  sedang: { butir: 5120, kabut: 2048, turun: 8000, kristal: 1100, resolusiJejak: 3072, laju: 0.65 },
+  ringan: { butir: 3072, kabut: 1024, turun: 6000, kristal: 600, resolusiJejak: 2048, laju: 0.35 },
 };
 const G = 9.81;
 const jepit = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -271,6 +272,7 @@ const V_TURUN = `
 attribute vec4 aAcak;
 uniform float waktu, banyak, kristal, bebas;
 uniform vec3 geserTurun[4], lajuTurun;
+uniform mat4 uRuang[${uniformProperti.uRuang.value.length}];
 uniform mat4 vpLalu;
 uniform vec2 ranaDt; uniform sampler2D tEksposur;
 uniform vec2 ukuranLayar;
@@ -286,10 +288,14 @@ void main() {
   int lapis = es ? 3 : undi < 0.30 ? 0 : undi < 0.62 ? 1 : 2;
   // Segelintir keping lewat sejengkal di depan lensa. Kotaknya seperempat kotak lapis 0, jadi geserannya tetap menyambung.
   bool lensa = !es && undi < 0.014;
-  float sisi = lensa ? 1.25 : lapis == 0 ? 5.0 : lapis == 1 ? 14.0 : lapis == 2 ? 44.0 : 16.0;
+  float sisi = lensa ? 1.25 : lapis == 0 ? 5.0 : lapis == 1 ? 11.0 : lapis == 2 ? 30.0 : 16.0;
   vec3 r = mod(aAcak.xyz * sisi + geserTurun[lapis], sisi) - sisi * 0.5;
   vec3 goyang = vec3(sin(waktu * 2.1 + aAcak.x * 40.0), 0.0, cos(waktu * 1.7 + aAcak.y * 40.0)) * (es ? 0.03 : 0.10);
   vec3 p = cameraPosition + r + goyang;
+  for (int i = 0; i < uRuang.length() && !es; i++) {
+    vec3 q = abs((uRuang[i] * vec4(p, 1.0)).xyz);
+    if (max(q.x, max(q.y, q.z)) < 1.0) return;
+  }
   vec4 c = projectionMatrix * viewMatrix * vec4(p, 1.0);
   if (c.w < (lensa ? 0.12 : 0.18)) return;
   float bukaan = max(rana(), 1.0 / 260.0); // kamera aksi memperlambat rana di cuaca buruk
@@ -311,11 +317,11 @@ void main() {
   vLunak = clamp(kabur / lebar, 0.0, 1.0);
   float tepi = 1.0 - smoothstep(0.72, 1.0, length(r) / (sisi * 0.5));
   if (lensa) { lebar = ukuranLayar.y * mix(0.014, 0.042, aAcak.y * aAcak.y) * min(0.4 / c.w, 1.6); vLunak = 0.55; }
-  vAlfa = clamp(liput * (lapis == 2 ? 3.4 : 2.4), 0.0, 0.6) * tepi * smoothstep(0.18 + bebas, 0.4 + 1.6 * bebas, c.w);
+  vAlfa = clamp(liput * (lapis == 2 ? 7.0 : 4.5), 0.0, 0.85) * tepi * smoothstep(0.18 + bebas, 0.4 + 1.6 * bebas, c.w);
   if (lensa) vAlfa = mix(0.3, 0.75, aAcak.x) * lebar / (lebar + 0.6 * L) * tepi * smoothstep(0.12, 0.2, c.w) * step(bebas, c.w);
   vec3 v = normalize(p - cameraPosition);
   float mu = dot(v, skiArahMatahari), surya = suryaDi(p);
-  vWarna = (skiWarnaMatahari * surya * hamburan(mu) * 0.6 + (skiIradiansiLangit(vec3(0.0, 1.0, 0.0)) + skiPantulSalju) * 0.60) * (lensa ? 0.27 : 0.318); // yang dekat lensa lenyap di atas salju, terbaca hanya di atas yang gelap
+  vWarna = (skiWarnaMatahari * surya * hamburan(mu) * 0.6 + (skiIradiansiLangit(vec3(0.0, 1.0, 0.0)) + skiPantulSalju) * 0.60) * (lensa ? 0.36 : 0.62);
   if (es) {
     // Lempeng es berputar: berkilat sekejap saat sudutnya memantulkan matahari.
     float kilat = pow(max(sin(waktu * (3.0 + 9.0 * aAcak.y) + aAcak.x * 90.0), 0.0), 28.0) * (0.15 + pow(max(mu, 0.0), 6.0) * 1.6);
@@ -385,7 +391,7 @@ export function buatSalju({ renderer, medan, uniformPasca, mutu = 'tinggi' }) {
   const u = {
     ...uniformBersama, ...uniformPasca,
     waktu: { value: 0 }, angin: { value: new Vector3() },
-    banyak: { value: 0 }, kristal: { value: 0 }, bebas: { value: 0 }, lajuTurun: { value: new Vector3() }, geserTurun: { value: [0, 1, 2, 3].map(() => new Vector3()) },
+    banyak: { value: 0 }, kristal: { value: 0 }, bebas: { value: 0 }, uRuang: uniformProperti.uRuang, lajuTurun: { value: new Vector3() }, geserTurun: { value: [0, 1, 2, 3].map(() => new Vector3()) },
     pitaTulis: { value: 0 }, pusatJejak: { value: jejak.pusat }, setengahJejak: { value: jejak.ukuran / 2 },
   };
   const bidang = () => {
@@ -479,13 +485,13 @@ export function buatSalju({ renderer, medan, uniformPasca, mutu = 'tinggi' }) {
   const jButir = jala(butir.g, material(V_BUTIR, F_BUTIR), 2);
 
   // --- Salju turun dan kristal es ---
-  const gTurun = bidang(), nKristal = Math.round(M.turun * 0.2), acakan = new Float32Array((M.turun + nKristal) * 4);
+  const gTurun = bidang(), acakan = new Float32Array((M.turun + M.kristal) * 4);
   for (let i = 0; i < acakan.length; i += 4) {
     acakan[i] = acak(); acakan[i + 1] = acak(); acakan[i + 2] = acak();
     acakan[i + 3] = acak() * 0.999 + (i / 4 >= M.turun ? 1 : 0);
   }
   gTurun.setAttribute('aAcak', new InstancedBufferAttribute(acakan, 4));
-  gTurun.instanceCount = M.turun + nKristal;
+  gTurun.instanceCount = M.turun + M.kristal;
   const jTurun = jala(gTurun, material(V_TURUN, F_TURUN), 3);
 
   // --- Pita jejak jauh ---
@@ -790,7 +796,7 @@ export function buatSalju({ renderer, medan, uniformPasca, mutu = 'tinggi' }) {
     // Geseran kotak dihitung di CPU (presisi ganda) lalu dilipat, supaya jauh dari titik asal tidak bergetar.
     const g = u.geserTurun.value;
     for (let i = 0; i < 4; i++) {
-      const sisi = [5, 14, 44, 16][i], m = i === 3 ? 0.1 : 1, q = (hanyut[i] ??= [0, 0, 0]), w = u.lajuTurun.value;
+      const sisi = [5, 11, 30, 16][i], m = i === 3 ? 0.1 : 1, q = (hanyut[i] ??= [0, 0, 0]), w = u.lajuTurun.value;
       q[0] += w.x * m * dt; q[1] += w.y * m * dt; q[2] += w.z * m * dt;
       g[i].set(lipat(q[0] - p.x, sisi), lipat(q[1] - p.y, sisi), lipat(q[2] - p.z, sisi));
     }
