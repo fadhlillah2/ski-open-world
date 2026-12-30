@@ -1,0 +1,43 @@
+{
+ "salju_segar": {
+  "meter": 4.0,
+  "amplitudo": 0.058,
+  "data": "salju_segar.ktx2"
+ },
+ "salju_giling": {
+  "meter": 2.0,
+  "amplitudo": 0.0242,
+  "data": "salju_giling.ktx2"
+ },
+ "salju_es": {
+  "meter": 4.0,
+  "amplitudo": 0.0233,
+  "data": "salju_es.ktx2"
+ },
+ "salju_angin": {
+  "meter": 8.0,
+  "amplitudo": 0.1304,
+  "data": "salju_angin.ktx2"
+ },
+ "salju_jejak": {
+  "meter": 8.0,
+  "amplitudo": 0.0832,
+  "data": "salju_jejak.ktx2"
+ },
+ "batu_tebing": {
+  "meter": 4.0,
+  "amplitudo": 0.35,
+  "data": "batu_tebing_data.ktx2",
+  "warna": "batu_tebing_warna.ktx2"
+ },
+ "tanah_rumput": {
+  "meter": 2.0,
+  "amplitudo": 0.04,
+  "data": "tanah_rumput_data.ktx2",
+  "warna": "tanah_rumput_warna.ktx2"
+ },
+ "derau_kerlip": {
+  "meter": 0.5,
+  "data": "derau_kerlip.png"
+ }
+}

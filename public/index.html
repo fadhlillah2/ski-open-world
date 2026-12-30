@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="preload" href="aset/huruf/signika.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="awal.jpg" as="image">
+<link rel="stylesheet" href="css/antarmuka.css">
+<title>Gunung Arunika</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #a9bccb; }
+  canvas { display: block; }
+  .layar.awal.memuat { background: #a9bccb url(awal.jpg) center / cover; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./three/build/three.module.js",
+    "three/addons/": "./three/examples/jsm/"
+  }
+}
+</script>
+<body>
+<canvas id="gunung"></canvas>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

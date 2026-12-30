@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../css/antarmuka.css">
+<title>Uji antarmuka dan suara</title>
+<style>
+  body { margin: 0; height: 100vh; overflow: hidden; }
+  #latar { position: fixed; inset: 0; width: 100%; height: 100%; }
+  #uji { position: fixed; right: 0; top: 0; z-index: 20; width: 300px; max-height: 100vh; overflow: auto; padding: 10px; background: #fff; font: 13px/1.4 system-ui; }
+  #uji[hidden] { display: none; }
+  #uji label { display: grid; grid-template-columns: 90px 1fr 42px; align-items: center; gap: 6px; }
+  #uji button { margin: 2px; }
+</style>
+<body>
+<canvas id="latar"></canvas>
+<aside id="uji">
+  <p>Layar dan keadaan (parameter URL: <code>?adegan=...&amp;latar=terang|gelap|foto&amp;bersih</code>)</p>
+  <div id="adegan"></div>
+  <p>Suara <button id="nyala">Nyalakan suara</button> <button id="rekam">Unduh WAV skenario</button></p>
+  <div id="penggeser"></div>
+  <div id="picu"></div>
+</aside>
+<script type="module" src="antarmuka.js"></script>
+</body>
+</html>
