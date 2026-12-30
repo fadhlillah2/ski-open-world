@@ -1,5 +1,5 @@
 // Perakit: memuat gunung sekali, lalu menjalankan permainan tanpa henti.
-// Parameter URL: ?jalur=elang&s=0.3&laju=12&cuaca=senja&mutu=tinggi&pilot=1&hud=0&benih=7&kamera=ikut|pertama&rupa=saku|jernih
+// Parameter URL: ?jalur=elang&s=0.3&laju=12&cuaca=senja&mutu=tinggi&pilot=1&hud=0&benih=7&kamera=ikut|pertama&rupa=saku|jernih&bahasa=id|en
 import * as THREE from 'three';
 import { muatMedan } from './dunia/medan.js';
 import { buatPermainan } from './inti/permainan.js';
@@ -11,6 +11,7 @@ import { buatJudul } from './inti/judul.js';
 import { arahkanKamera, buatMasukan } from './masukan/masukan.js';
 import { selisihKeJalur } from './masukan/bantuan.js';
 import { buatAntarmuka } from './antarmuka/antarmuka.js';
+import { bahasaKini, t } from './antarmuka/bahasa.js';
 import { buatSuara, siapkanBahan } from './suara/suara.js';
 
 const par = new URLSearchParams(location.search);
@@ -24,10 +25,11 @@ if (window.__rekam) {
 
 const kanvas = document.getElementById('gunung');
 const masukan = buatMasukan();
-let permainan, adegan, suara, judul, mutuDipakai, mutuKabar, mulaiMain = false, dariFoto = false;
+let permainan, adegan, suara, judul, mutuDipakai, mutuKabar, bahasaKabar, mulaiMain = false, dariFoto = false;
 const ui = buatAntarmuka({
   masukan,
   paketPakaian: Object.fromEntries(Object.entries(SETELAN).map(([kunci, { teks }]) => [kunci, teks])),
+  bahasa: par.get('bahasa'),
   saat: {
     mulai() { mulaiMain = true; judul?.pergi(); },
     foto: simpanFoto,
@@ -36,9 +38,11 @@ const ui = buatAntarmuka({
       if (dariFoto !== (nama === 'foto')) gantiFoto(adegan, dariFoto = !dariFoto);
       if (nama !== 'foto' && permainan) permainan.opsiKamera.mode = par.get('kamera') ?? 'ikut';
       if (nama === 'main' && adegan) {
-        const { mutu } = ui.setelan.isi;
-        if (mutu !== mutuKabar && mutu !== mutuDipakai) ui.pesan('Mutu gambar baru dipakai sesudah halaman dimuat ulang', 6);
+        const { mutu, bahasa } = ui.setelan.isi;
+        if (mutu !== mutuKabar && mutu !== mutuDipakai) ui.pesan(t('Mutu gambar baru dipakai sesudah halaman dimuat ulang'), 6);
         mutuKabar = mutu;
+        if (bahasa !== bahasaKabar && bahasa !== bahasaKini()) ui.pesan('Bahasa baru dipakai sesudah halaman dimuat ulang. Reload the page to apply the new language', 6);
+        bahasaKabar = bahasa;
       }
     },
   },
@@ -47,7 +51,7 @@ const ui = buatAntarmuka({
 function simpanFoto() {
   adegan.gambar(0, 0);
   kanvas.toBlob((isi) => {
-    if (!isi) return ui.pesan('Foto gagal disimpan');
+    if (!isi) return ui.pesan(t('Foto gagal disimpan'));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(isi);
     a.download = `gunung-arunika-${new Date().toLocaleString('sv-SE').replace(/[ :]/g, '-')}.png`;
@@ -70,7 +74,7 @@ function gantiPakaian(isi) {
 let macet;
 function kabarMuat(maju, teks) {
   clearTimeout(macet);
-  macet = setTimeout(() => ui.muat(maju, 'Masih memuat. Bila lama tak bergerak, muat ulang halaman'), 30000);
+  macet = setTimeout(() => ui.muat(maju, t('Masih memuat. Bila lama tak bergerak, muat ulang halaman')), 30000);
   ui.muat(maju, teks);
 }
 
@@ -84,7 +88,7 @@ async function muat() {
     if (!window.__siap) return;
     suara.jeda(true);
     ui.ganti('main');
-    ui.pesan('Kartu grafis berhenti menggambar. Gunung dimuat ulang begitu ia siap', 1e9);
+    ui.pesan(t('Kartu grafis berhenti menggambar. Gunung dimuat ulang begitu ia siap'), 1e9);
     ui.langkah(0, ringkas);
   });
   // Sebagian tekstur sudah dilepas dari memori, jadi gunung dimuat dari awal.
@@ -92,10 +96,10 @@ async function muat() {
 
   // Bobot tiap tahap = lama kasarnya di mesin uji, supaya bilah bergerak merata.
   const tahap = (dari, ke) => (m, teks) => kabarMuat(dari + (ke - dari) * m, teks);
-  kabarMuat(0, 'Memuat gunung');
+  kabarMuat(0, t('Memuat gunung'));
   const aset = muatAset(renderer);
   const medan = await muatMedan();
-  tahap(0, 0.2)(1, 'Memuat gunung');
+  tahap(0, 0.2)(1, t('Memuat gunung'));
   permainan = buatPermainan({ medan, benih });
   const setelan = ui.setelan.isi;
   // Menu menampilkan yang sedang berlaku; kalau tidak, memilih nilai yang tersimpan di sana tidak mengubah apa-apa.
@@ -107,12 +111,12 @@ async function muat() {
     rupa: setelan.rupa,
   });
   ukuran = () => { if (innerWidth && innerHeight) adegan.ukuran(innerWidth, innerHeight); }; // jendela yang dikecilkan bisa berukuran nol
-  await ui.pasangMedan(medan, permainan.balap.daftar, (m) => tahap(0.6, 0.68)(m, 'Menggambar peta'));
-  suara = buatSuara({ bahan: await siapkanBahan((m) => tahap(0.68, 0.72)(m, 'Menyiapkan suara')), setelan });
+  await ui.pasangMedan(medan, permainan.balap.daftar, (m) => tahap(0.6, 0.68)(m, t('Menggambar peta')));
+  suara = buatSuara({ bahan: await siapkanBahan((m) => tahap(0.68, 0.72)(m, t('Menyiapkan suara'))), setelan });
   // Mengatur ukuran kanvas menunggu shader yang sedang disusun di latar, jadi dilakukan sesudah peta dan suara siap.
   // Kanvas yang baru diubah ukurannya kosong, jadi diubah tepat sebelum digambar: tempo bisa melewatkan frame ini.
   addEventListener('resize', () => { ukuranBaru = true; });
-  await adegan.tungguShader((m) => tahap(0.72, 0.95)(m, 'Menyalakan cahaya'));
+  await adegan.tungguShader((m) => tahap(0.72, 0.95)(m, t('Menyalakan cahaya')));
   ukuran();
   ui.setelan.dengar((nama, nilai) => {
     if (nama === 'kondisi') adegan.cuaca.ganti(nilai);
@@ -145,9 +149,9 @@ function saatBalap(e) {
   if (e.jenis === 'senggol' && e.siapa === 'pemain') suara.picu({ bunyi: 'gerbang', kuat: e.kuat });
   // Dicatat sekarang juga, supaya waktunya selamat bila halaman ditutup sebelum papannya muncul.
   if (e.jenis === 'hasil') hasilBalap = { e: e.hasil, papan: ui.catatHasil(e.hasil), tunda: 2.5 };
-  if (e.jenis === 'batal' && e.sebab) ui.pesan(`Balapan berhenti: ${SEBAB_BATAL[e.sebab]}`, 5);
+  if (e.jenis === 'batal' && e.sebab) ui.pesan(t('Balapan berhenti: {sebab}', { sebab: sebabBatal(e.sebab) }), 5);
 }
-const SEBAB_BATAL = { jauh: 'terlalu jauh dari lintasan', waktu: 'sudah lewat sepuluh menit', lift: 'kamu naik lift' };
+const sebabBatal = (sebab) => ({ jauh: t('terlalu jauh dari lintasan'), waktu: t('sudah lewat sepuluh menit'), lift: t('kamu naik lift') })[sebab];
 let hasilBalap = null; // papan hasil muncul sesudah pemain mengerem di bawah finis
 
 const ringkas = {};
@@ -165,18 +169,18 @@ function langkah(dt) {
   if (!diam) {
     permainan.percepat = m.tekuk + m.dorong > 0.5; // di bawah 4,5 m/dtk tombol maju berarti dorong
     if (m.interaksi) {
-      if (permainan.dekatLift) { if (permainan.antre(permainan.dekatLift) && permainan.lift.panjangAntre(permainan.naik) > 5) ui.pesan('Tahan maju untuk mempercepat perjalanan', 5); }
+      if (permainan.dekatLift) { if (permainan.antre(permainan.dekatLift) && permainan.lift.panjangAntre(permainan.naik) > 5) ui.pesan(t('Tahan maju untuk mempercepat perjalanan'), 5); }
       else if (permainan.dekatBalap) { permainan.mulaiBalapan(permainan.dekatBalap); adegan.pindah(); }
-      else if (permainan.naik && !permainan.tinggalkanAntre()) ui.pesan('Turunnya di stasiun atas');
+      else if (permainan.naik && !permainan.tinggalkanAntre()) ui.pesan(t('Turunnya di stasiun atas'));
     }
     if (m.ulang && !permainan.naik && permainan.berdiriLagi()) adegan.pindah();
     permainan.langkah(dt, mulaiMain ? m : masukanTunggu);
     masukan.getar(dt, permainan.pemain.keadaan, permainan.kejadian.filter((e) => e.oleh === 'balap'));
     for (const e of permainan.kejadian) {
       if (e.oleh === 'balap') saatBalap(e);
-      if (e.jenis === 'tepi') ui.pesan('Ujung gunung sudah dekat, putar balik', 5);
-      if (e.jenis === 'balik') { adegan.pindah(); ui.pesan('Kembali ke jalur terdekat', 4); }
-      if (e.jenis === 'naik' && e.id === 'pemain') { if (permainan.turunan.turun > 5) ui.ringkasan(permainan.turunan); if (!permainan.otomatis) ui.pesan('Tahan maju untuk mempercepat perjalanan', 5); }
+      if (e.jenis === 'tepi') ui.pesan(t('Ujung gunung sudah dekat, putar balik'), 5);
+      if (e.jenis === 'balik') { adegan.pindah(); ui.pesan(t('Kembali ke jalur terdekat'), 4); }
+      if (e.jenis === 'naik' && e.id === 'pemain') { if (permainan.turunan.turun > 5) ui.ringkasan(permainan.turunan); if (!permainan.otomatis) ui.pesan(t('Tahan maju untuk mempercepat perjalanan'), 5); }
     }
   }
   if (permainan.balap.status === 'hitung') hasilBalap = null; // sudah memulai balapan lain
@@ -214,7 +218,7 @@ try {
   if (par.get('hud') === '0') ui.akar.hidden = true;
   // Frame pertama mengunggah sisa tekstur dan memanggang bayangan, jadi digambar sebelum layar awal dibuka.
   clearTimeout(macet);
-  ui.muat(0.95, 'Membuka langit');
+  ui.muat(0.95, t('Membuka langit'));
   await new Promise((r) => { setTimeout(r, 30); });
   langkah(0);
   ui.tampilkanDunia();

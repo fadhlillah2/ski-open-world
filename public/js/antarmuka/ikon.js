@@ -1,8 +1,10 @@
 // Semua gambar kecil antarmuka: tombol, cakram jalur, lift, cuaca. Tiap fungsi memulangkan teks SVG.
+import { t } from './bahasa.js';
+
 let tataLetak = null;
 globalThis.navigator?.keyboard?.getLayoutMap?.().then((m) => { tataLetak = m; }, () => {});
 
-export const aman = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export const aman = (teks) => String(teks).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const svg = (lebar, isi, judul) =>
   `<svg class="ikon tombol" viewBox="0 0 ${lebar} 32" style="width:${lebar / 32}em" role="img" aria-label="${aman(judul)}">${isi}</svg>`;
 
@@ -17,22 +19,22 @@ const NAMA_PANAH = { ArrowUp: 'panah atas', ArrowRight: 'panah kanan', ArrowDown
 function tutPapan(kode) {
   const panah = PUTAR_PANAH[kode];
   if (panah !== undefined) {
-    return svg(32, `<rect class="badan" x="2" y="2" width="28" height="28" rx="5"/><path class="garis" transform="rotate(${panah} 16 16)" d="M16 23V9.5M10.5 15 16 9.5l5.5 5.5"/>`, NAMA_PANAH[kode]);
+    return svg(32, `<rect class="badan" x="2" y="2" width="28" height="28" rx="5"/><path class="garis" transform="rotate(${panah} 16 16)" d="M16 23V9.5M10.5 15 16 9.5l5.5 5.5"/>`, t(NAMA_PANAH[kode]));
   }
   const huruf = (/^Key/.test(kode) && (tataLetak?.get(kode) ?? kode.slice(3)).toUpperCase())
-    || NAMA_PAPAN[kode] || kode.replace(/^Digit/, '').replace(/^Numpad/, 'Num ');
+    || (NAMA_PAPAN[kode] && t(NAMA_PAPAN[kode])) || kode.replace(/^Digit/, '').replace(/^Numpad/, 'Num ');
   const lebar = huruf.length < 2 ? 32 : 20 + huruf.length * 9.5;
-  return svg(lebar, `<rect class="badan" x="2" y="2" width="${lebar - 4}" height="28" rx="5"/><text x="${lebar / 2}" y="22" font-size="${huruf.length < 2 ? 18 : 16}">${aman(huruf)}</text>`, `tombol ${huruf}`);
+  return svg(lebar, `<rect class="badan" x="2" y="2" width="${lebar - 4}" height="28" rx="5"/><text x="${lebar / 2}" y="22" font-size="${huruf.length < 2 ? 18 : 16}">${aman(huruf)}</text>`, t('tombol {tuts}', { tuts: huruf }));
 }
 
 const BULAT = '<circle class="badan" cx="16" cy="16" r="14"/>';
 const MUKA = {
-  xbox: ['A', 'B', 'X', 'Y'].map((h) => [`tombol ${h}`, `${BULAT}<text x="16" y="22.5" font-size="18">${h}</text>`]),
+  xbox: ['A', 'B', 'X', 'Y'].map((h) => [h, `${BULAT}<text x="16" y="22.5" font-size="18">${h}</text>`]),
   playstation: [
-    ['tombol silang', `${BULAT}<path class="garis" d="m10.5 10.5 11 11m0-11-11 11"/>`],
-    ['tombol lingkaran', `${BULAT}<circle class="garis" cx="16" cy="16" r="6.5"/>`],
-    ['tombol kotak', `${BULAT}<rect class="garis" x="10.5" y="10.5" width="11" height="11"/>`],
-    ['tombol segitiga', `${BULAT}<path class="garis" d="m16 9 7 12H9z"/>`],
+    ['silang', `${BULAT}<path class="garis" d="m10.5 10.5 11 11m0-11-11 11"/>`],
+    ['lingkaran', `${BULAT}<circle class="garis" cx="16" cy="16" r="6.5"/>`],
+    ['kotak', `${BULAT}<rect class="garis" x="10.5" y="10.5" width="11" height="11"/>`],
+    ['segitiga', `${BULAT}<path class="garis" d="m16 9 7 12H9z"/>`],
   ],
 };
 const BAHU = { xbox: ['LB', 'RB', 'LT', 'RT'], playstation: ['L1', 'R1', 'L2', 'R2'] };
@@ -41,27 +43,28 @@ const arahPad = (putar) =>
 const stik = (huruf) => `<circle class="badan" cx="16" cy="16" r="14"/><circle class="garis tipis" cx="16" cy="16" r="9.500"/><text x="16" y="20.500" font-size="13">${huruf}</text>`;
 
 function tutPad(perangkat, kode) {
-  if (kode === 'stikKiri') return svg(32, stik('L'), 'stik kiri');
-  if (kode === 'stikKanan') return svg(32, stik('R'), 'stik kanan');
-  if (kode < 4) return svg(32, MUKA[perangkat][kode][1], MUKA[perangkat][kode][0]);
+  const tombol = (nama) => t('tombol {nama}', { nama });
+  if (kode === 'stikKiri') return svg(32, stik('L'), t('stik kiri'));
+  if (kode === 'stikKanan') return svg(32, stik('R'), t('stik kanan'));
+  if (kode < 4) return svg(32, MUKA[perangkat][kode][1], tombol(t(MUKA[perangkat][kode][0])));
   if (kode < 8) {
     const huruf = BAHU[perangkat][kode - 4];
     const badan = kode < 6 ? 'M9 7h24a6 6 0 0 1 6 6v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6v-6a6 6 0 0 1 6-6z' : 'M12 3h18a9 9 0 0 1 9 9v11a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6V12a9 9 0 0 1 9-9z';
-    return svg(42, `<path class="badan" d="${badan}"/><text x="21" y="22" font-size="16">${huruf}</text>`, `tombol ${huruf}`);
+    return svg(42, `<path class="badan" d="${badan}"/><text x="21" y="22" font-size="16">${huruf}</text>`, tombol(huruf));
   }
   if (kode === 8) {
     return perangkat === 'xbox'
-      ? svg(32, `${BULAT}<path class="garis" d="M9.500 10.500h9v7h-9zM13.500 17.500v4h9v-7h-4"/>`, 'tombol View')
-      : svg(32, '<rect class="badan" x="10" y="8" width="12" height="20" rx="6"/><path class="garis" d="M16 5V1.500M9 6.500 6.500 4M23 6.500 25.500 4"/>', 'tombol Create');
+      ? svg(32, `${BULAT}<path class="garis" d="M9.500 10.500h9v7h-9zM13.500 17.500v4h9v-7h-4"/>`, tombol('View'))
+      : svg(32, '<rect class="badan" x="10" y="8" width="12" height="20" rx="6"/><path class="garis" d="M16 5V1.500M9 6.500 6.500 4M23 6.500 25.500 4"/>', tombol('Create'));
   }
   if (kode === 9) {
     return perangkat === 'xbox'
-      ? svg(32, `${BULAT}<path class="garis" d="M10 11h12M10 16h12M10 21h12"/>`, 'tombol Menu')
-      : svg(32, '<rect class="badan" x="10" y="9" width="12" height="20" rx="6"/><path class="garis" d="M10 1.500h12M10 5h12"/>', 'tombol Options');
+      ? svg(32, `${BULAT}<path class="garis" d="M10 11h12M10 16h12M10 21h12"/>`, tombol('Menu'))
+      : svg(32, '<rect class="badan" x="10" y="9" width="12" height="20" rx="6"/><path class="garis" d="M10 1.500h12M10 5h12"/>', tombol('Options'));
   }
-  if (kode < 12) return svg(32, `${stik(kode === 10 ? 'L' : 'R')}<path class="isi" d="m13 1 3 4 3-4z"/>`, kode === 10 ? 'tekan stik kiri' : 'tekan stik kanan');
-  if (kode < 16) return svg(32, arahPad([0, 180, 270, 90][kode - 12]), `tombol arah ${['atas', 'bawah', 'kiri', 'kanan'][kode - 12]}`);
-  return svg(42, `<rect class="badan" x="3" y="5" width="36" height="22" rx="6"/><text x="21" y="22" font-size="16">${kode}</text>`, `tombol ${kode}`);
+  if (kode < 12) return svg(32, `${stik(kode === 10 ? 'L' : 'R')}<path class="isi" d="m13 1 3 4 3-4z"/>`, kode === 10 ? t('tekan stik kiri') : t('tekan stik kanan'));
+  if (kode < 16) return svg(32, arahPad([0, 180, 270, 90][kode - 12]), [t('tombol arah atas'), t('tombol arah bawah'), t('tombol arah kiri'), t('tombol arah kanan')][kode - 12]);
+  return svg(42, `<rect class="badan" x="3" y="5" width="36" height="22" rx="6"/><text x="21" y="22" font-size="16">${kode}</text>`, tombol(kode));
 }
 
 export const ikonTombol = (perangkat, kode) => (perangkat === 'papan' ? tutPapan(kode) : tutPad(perangkat, kode));
@@ -76,14 +79,15 @@ export function ikonAksi(masukan, aksi) {
   return ikonTombol(masukan.perangkat, masukan.peta[papan ? 'papan' : 'pad'][aksi][0]);
 }
 
-export const TINGKAT = { hijau: 'Mudah', biru: 'Sedang', merah: 'Sulit', hitam: 'Sangat sulit' };
+// Kunci t(): tampilkan lewat t(TINGKAT[...]).
+export const TINGKAT = { hijau: 'Mudah', biru: 'Sedang|jalur', merah: 'Sulit', hitam: 'Sangat sulit' };
 
 export const cakram = (jalur) =>
-  `<svg class="ikon cakram ${jalur.tingkat}" viewBox="0 0 32 32" role="img" aria-label="Jalur ${jalur.id}, ${TINGKAT[jalur.tingkat].toLowerCase()}"><circle class="tepi" cx="16" cy="16" r="15.500"/><circle class="muka" cx="16" cy="16" r="13.500"/><text x="16" y="22" font-size="17">${jalur.id}</text></svg>`;
+  `<svg class="ikon cakram ${jalur.tingkat}" viewBox="0 0 32 32" role="img" aria-label="${t('Jalur {id}, {tingkat}', { id: jalur.id, tingkat: t(TINGKAT[jalur.tingkat]).toLowerCase() })}"><circle class="tepi" cx="16" cy="16" r="15.500"/><circle class="muka" cx="16" cy="16" r="13.500"/><text x="16" y="22" font-size="17">${jalur.id}</text></svg>`;
 
 const URUT_MEDALI = { emas: 1, perak: 2, perunggu: 3 };
 export const ikonMedali = (nama) =>
-  `<svg class="ikon medali ${nama}" viewBox="0 0 32 32" role="img" aria-label="Medali ${nama}"><path class="pita" d="M7 1h7l5 10h-7zM25 1h-7l-5 10h7z"/><circle class="muka" cx="16" cy="20" r="10.500"/><text x="16" y="25.500" font-size="15">${URUT_MEDALI[nama]}</text></svg>`;
+  `<svg class="ikon medali ${nama}" viewBox="0 0 32 32" role="img" aria-label="${t(`Medali ${nama}`)}"><path class="pita" d="M7 1h7l5 10h-7zM25 1h-7l-5 10h7z"/><circle class="muka" cx="16" cy="20" r="10.500"/><text x="16" y="25.500" font-size="15">${URUT_MEDALI[nama]}</text></svg>`;
 
 const GAMBAR = {
   gondola: '<path d="M3 7.500 29 3.500M16 5.500V11"/><path class="isi" d="M9 11h14a3 3 0 0 1 3 3v9a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5v-9a3 3 0 0 1 3-3z"/><path class="lubang" d="M9 15h6v6H9zM17 15h6v6h-6z"/>',

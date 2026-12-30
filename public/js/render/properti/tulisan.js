@@ -1,5 +1,6 @@
 // Atlas tulisan: papan nama, cakram nomor jalur, spanduk awas, dan peta besar digambar di kanvas saat muat.
 import * as THREE from 'three';
+import { t } from '../../antarmuka/bahasa.js';
 
 export const WARNA_TINGKAT = { hijau: 0x1f8a43, biru: 0x1a5fb4, merah: 0xc4231f, hitam: 0x17181b };
 const css = (w) => `#${w.toString(16).padStart(6, '0')}`;
@@ -100,7 +101,7 @@ export function papanLift(atlas, lift, arah = 0) {
   return atlas.petak(`lift/${lift.id}/${arah}`, 480, 112, (c, w, h) => {
     latar(c, w, h, '#f1f2f0');
     ikonLift(c, h * 0.55, h * 0.55, h * 0.36, lift.jenis, '#16181b');
-    tulis(c, lift.nama, h * 1.1, h * 0.67, w - h * 2.05, 54, { warna: '#16181b' });
+    tulis(c, t(lift.nama), h * 1.1, h * 0.67, w - h * 2.05, 54, { warna: '#16181b' });
     panah(c, w - h * 0.48, h / 2, h * 0.26, PUTAR[arah], '#16181b');
   });
 }
@@ -115,22 +116,22 @@ export function papanAwas(atlas, jenis) {
     latar(c, w, h, '#f4f4f2');
     if (jenis === 'pelan') {
       c.fillStyle = '#e9b800'; c.fillRect(0, 0, w, h);
-      tulis(c, 'PELAN', w / 2, h * 0.40, w * 0.86, 58, { rata: 'center', warna: '#151515' });
-      tulis(c, 'SLOW', w / 2, h * 0.64, w * 0.7, 44, { rata: 'center', warna: '#151515' });
+      tulis(c, t('PELAN'), w / 2, h * 0.40, w * 0.86, 58, { rata: 'center', warna: '#151515' });
+      tulis(c, t('SLOW'), w / 2, h * 0.64, w * 0.7, 44, { rata: 'center', warna: '#151515' });
       tulis(c, 'LANGSAM', w / 2, h * 0.84, w * 0.86, 34, { rata: 'center', warna: '#151515' });
       return;
     }
     c.fillStyle = '#e9b800'; c.strokeStyle = '#151515'; c.lineWidth = 9; c.lineJoin = 'round';
     c.beginPath(); c.moveTo(w / 2, 18); c.lineTo(w - 18, 142); c.lineTo(18, 142); c.closePath(); c.fill(); c.stroke();
     tulis(c, '!', w / 2, 130, 60, 96, { rata: 'center', warna: '#151515' });
-    tulis(c, jenis === 'palang' ? 'ANGKAT PALANG' : 'HATI-HATI', w / 2, 190, w * 0.9, 32, { rata: 'center', warna: '#151515' });
+    tulis(c, jenis === 'palang' ? t('ANGKAT PALANG') : t('HATI-HATI'), w / 2, 190, w * 0.9, 32, { rata: 'center', warna: '#151515' });
   });
 }
 export function spandukAwas(atlas) {
   return atlas.petak('spanduk-awas', 300, 148, (c, w, h) => {
     latar(c, w, h, '#ff4a12');
-    tulis(c, 'PELAN', 12, 34, 100, 30, { warna: '#151515' }); tulis(c, 'LANGSAM', w - 12, 34, 100, 30, { rata: 'right', warna: '#151515' });
-    tulis(c, 'SLOW', 12, h - 14, 90, 30, { warna: '#151515' }); tulis(c, 'PIANO', w - 12, h - 14, 90, 30, { rata: 'right', warna: '#151515' });
+    tulis(c, t('PELAN'), 12, 34, 100, 30, { warna: '#151515' }); tulis(c, 'LANGSAM', w - 12, 34, 100, 30, { rata: 'right', warna: '#151515' });
+    tulis(c, t('SLOW'), 12, h - 14, 90, 30, { warna: '#151515' }); tulis(c, 'PIANO', w - 12, h - 14, 90, 30, { rata: 'right', warna: '#151515' });
     c.fillStyle = '#ffd400'; c.strokeStyle = '#151515'; c.lineWidth = 6; c.lineJoin = 'round';
     c.beginPath(); c.moveTo(w / 2, 26); c.lineTo(w / 2 + 50, 118); c.lineTo(w / 2 - 50, 118); c.closePath(); c.fill(); c.stroke();
     tulis(c, '!', w / 2, 110, 50, 74, { rata: 'center', warna: '#151515' });
@@ -188,7 +189,7 @@ export function petaResor(atlas, medan, w = 1000, h = 660) {
       tulis(c, String(j.id), p[0], p[1] + 6, 20, 17, { rata: 'center' });
     }
     c.fillStyle = '#93211e'; c.fillRect(-4, -4, w + 8, 66);
-    tulis(c, 'GUNUNG ARUNIKA', 24, 47, w * 0.6, 46); tulis(c, 'Peta jalur ski', w - 24, 44, w * 0.35, 28, { rata: 'right', tebal: 500 });
+    tulis(c, 'GUNUNG ARUNIKA', 24, 47, w * 0.6, 46); tulis(c, t('Peta jalur ski'), w - 24, 44, w * 0.35, 28, { rata: 'right', tebal: 500 });
     const per = Math.ceil(medan.jalur.length / 2), lb = (w - 24) / per;
     medan.jalur.forEach((j, i) => {
       const x = 18 + (i % per) * lb, y = bawahY + 24 + Math.floor(i / per) * 32;

@@ -1,4 +1,5 @@
 // Peta jalur: panorama di kanvas, jalur dan lift sebagai SVG di atasnya, daftar yang bisa dipilih di kiri.
+import { t } from './bahasa.js';
 import { elemen, fokus, geserFokus, tulis } from './fokus.js';
 import { meter, waktu } from './format.js';
 import { TINGKAT, aman, cakram, gambar, ikonMedali, ikonNav } from './ikon.js';
@@ -6,7 +7,7 @@ import { LEBAR, TINGGI, buatProyeksi, lukisPanorama, tataPeta } from './panorama
 import { bacaWaktu, medaliUntuk } from './setelan.js';
 import { ACUAN } from '../balap/acuan.js';
 
-const JENIS_LIFT = { gondola: 'Gondola', kursi: 'Lift kursi', tarik: 'Lift tarik' };
+const jenisLift = (jenis) => ({ gondola: t('Gondola'), kursi: t('Lift kursi'), tarik: t('Lift tarik') })[jenis];
 
 function garisHalus(titik) {
   let d = `M${titik[0][0].toFixed(1)} ${titik[0][1].toFixed(1)}`;
@@ -19,11 +20,11 @@ function garisHalus(titik) {
 }
 
 export function buatPeta({ masukan, simpan, saat }) {
-  const akar = elemen(`<section class="layar peta" aria-label="Peta jalur">
+  const akar = elemen(`<section class="layar peta" aria-label="${t('Peta jalur')}">
     <canvas></canvas><svg viewBox="0 0 ${LEBAR} ${TINGGI}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
     <div class="daftar enamel"><div class="gulir"></div></div>
     <div class="rincian enamel" role="status"></div>
-    <p class="sumber">Elevasi: ©swisstopo. Tutupan lahan: © ESA WorldCover (CC BY 4.0). <a href="aset/SUMBER.md" target="_blank" rel="noopener">Sumber dan lisensi</a></p>
+    <p class="sumber">${t('Elevasi: ©swisstopo. Tutupan lahan: © ESA WorldCover (CC BY 4.0).')} <a href="aset/SUMBER.md" target="_blank" rel="noopener">${t('Sumber dan lisensi')}</a></p>
     <div class="bantuan-tombol"></div></section>`);
   const svg = akar.querySelector('svg');
   const gulir = akar.querySelector('.gulir');
@@ -36,8 +37,8 @@ export function buatPeta({ masukan, simpan, saat }) {
 
   const tombolPilih = () => {
     if (!terpilih) return '';
-    if (terpilih.jenis === 'balapan') return 'Mulai balapan';
-    return tujuan === terpilih ? 'Hapus tujuan' : 'Jadikan tujuan';
+    if (terpilih.jenis === 'balapan') return t('Mulai balapan');
+    return tujuan === terpilih ? t('Hapus tujuan') : t('Jadikan tujuan');
   };
 
   function pilihButir(b) {
@@ -55,20 +56,20 @@ export function buatPeta({ masukan, simpan, saat }) {
 
   function segar() {
     const p = masukan.perangkat;
-    tulis(akar.querySelector('.bantuan-tombol'), `<span>${ikonNav(p, 'pilih')} ${tombolPilih()}</span><span>${ikonNav(p, 'tabKanan')} Kelompok berikutnya</span><span>${ikonNav(p, 'kembali')} Tutup peta</span>`);
+    tulis(akar.querySelector('.bantuan-tombol'), `<span>${ikonNav(p, 'pilih')} ${tombolPilih()}</span><span>${ikonNav(p, 'tabKanan')} ${t('Kelompok berikutnya')}</span><span>${ikonNav(p, 'kembali')} ${t('Tutup peta')}</span>`);
     if (!terpilih) return;
     const { jenis, isi } = terpilih;
     let teks;
-    if (jenis === 'jalur') teks = `<h2>${cakram(isi)} ${aman(isi.nama)}</h2><p>${TINGKAT[isi.tingkat]}, panjang ${meter(isi.panjang)}, turun ${meter(isi.turun)}</p>`;
+    if (jenis === 'jalur') teks = `<h2>${cakram(isi)} ${aman(isi.nama)}</h2><p>${t('{tingkat}, panjang {panjang}, turun {turun}', { tingkat: t(TINGKAT[isi.tingkat]), panjang: meter(isi.panjang), turun: meter(isi.turun) })}</p>`;
     else if (jenis === 'lift') {
       const p2 = Math.hypot(isi.atas.x - isi.bawah.x, isi.atas.z - isi.bawah.z);
       const naik = medan.tinggi(isi.atas.x, isi.atas.z) - medan.tinggi(isi.bawah.x, isi.bawah.z);
       const menit = Math.max(1, Math.round(Math.hypot(p2, naik) / isi.kecepatan / 60));
-      teks = `<h2>${gambar(isi.jenis)} ${aman(isi.nama)}</h2><p>${JENIS_LIFT[isi.jenis]}, naik ${meter(naik)}, sekitar ${menit} menit</p>`;
+      teks = `<h2>${gambar(isi.jenis)} ${aman(t(isi.nama))}</h2><p>${t('{jenis}, naik {naik}, sekitar {menit} menit', { jenis: jenisLift(isi.jenis), naik: meter(naik), menit })}</p>`;
     } else {
       const rekor = bacaWaktu(simpan, isi.id)[0];
       const medali = rekor && medaliUntuk(ACUAN[isi.id], rekor.waktu);
-      teks = `<h2>${gambar('bendera')} ${aman(isi.nama)}</h2><p>${aman(isi.keterangan)}</p><p>${rekor ? `Rekormu ${waktu(rekor.waktu)}${medali ? ` ${ikonMedali(medali)}` : ''}` : 'Belum ada waktu tercatat'}</p>`;
+      teks = `<h2>${gambar('bendera')} ${aman(t(isi.nama))}</h2><p>${aman(isi.keterangan)}</p><p>${rekor ? `${t('Rekormu {waktu}', { waktu: waktu(rekor.waktu) })}${medali ? ` ${ikonMedali(medali)}` : ''}` : t('Belum ada waktu tercatat')}</p>`;
     }
     tulis(rincian, teks);
   }
@@ -100,9 +101,9 @@ export function buatPeta({ masukan, simpan, saat }) {
     gulir.replaceChildren();
     let lalu = '';
     for (const b of butir) {
-      if (b.jenis !== lalu) gulir.append(elemen(`<h3>${{ jalur: 'Jalur', lift: 'Lift', balapan: 'Balapan' }[b.jenis]}</h3>`));
+      if (b.jenis !== lalu) gulir.append(elemen(`<h3>${{ jalur: t('Jalur'), lift: t('Lift'), balapan: t('Balapan') }[b.jenis]}</h3>`));
       lalu = b.jenis;
-      const el = elemen(`<button class="baris" data-fokus data-kelompok="${b.jenis}">${b.ikon}<span>${aman(b.isi.nama)}</span><em class="angka">${b.kanan}</em></button>`);
+      const el = elemen(`<button class="baris" data-fokus data-kelompok="${b.jenis}">${b.ikon}<span>${aman(t(b.isi.nama))}</span><em class="angka">${b.kanan}</em></button>`);
       el.addEventListener('focus', () => pilihButir(b));
       el.addEventListener('click', () => { fokus(el); jalankan(); });
       gulir.append(el);

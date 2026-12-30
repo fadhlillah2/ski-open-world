@@ -4,7 +4,7 @@ Game ski di satu gunung utuh. Turun lewat jalur mana pun, antre dan naik lift di
 
 Main langsung di https://fadhlillah2.github.io/ski-open-world/. Butuh komputer dengan keyboard dan browser dengan WebGL2; unduhan awalnya sekitar 75 MB.
 
-An open-world ski mountain built with Three.js on real Swiss elevation data. Ride the lifts, enter races, and ski the terrain park. Needs a desktop with a keyboard. The first load is about 75 MB, and the in-game text is in Indonesian.
+An open-world ski mountain built with Three.js on real Swiss elevation data. Ride the lifts, enter races, and ski the terrain park. Needs a desktop with a keyboard. The first load is about 75 MB. The in-game text is in English or Indonesian; it follows your browser and can be changed in the pause menu.
 
 ## Menjalankan
 
@@ -42,6 +42,7 @@ Controller bertata letak standar (Xbox, PlayStation) langsung terbaca, dan petun
 - Di peta, Q dan E (LB dan RB di controller) berpindah antara daftar jalur, lift, dan balapan.
 - Mode foto: panah atau WASD memutar kamera, Q mundur, E maju, Enter menyimpan. Di controller: stik kanan, LT dan RT, A.
 - Tombol bisa dipetakan ulang di menu Kendali. Bantuan belok, guncangan kamera, blur, dan ukuran teks ada di menu Kenyamanan.
+- Teks game tersedia dalam bahasa Indonesia dan Inggris. Awalnya mengikuti bahasa browser, dan bisa diganti di menu Bahasa / Language; pilihan baru berlaku sesudah halaman dimuat ulang.
 
 ## Isi gunung
 

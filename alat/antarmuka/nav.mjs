@@ -16,7 +16,7 @@ const kabar = (p, nama) => p.evaluate((n) => window.__kabar.filter((k) => k[0] =
 const tujuan = (p) => p.evaluate(() => window.__uji.ui.tujuan?.nama);
 const diPanel = (p) => p.evaluate(() => document.querySelector('.panel .gulir').contains(document.activeElement));
 const potret = async (p, nama) => { if (o.keluar) await p.screenshot({ path: `${o.keluar}/${nama}.png` }); };
-const PANEL = ['Balapan', 'Cuaca', 'Mutu gambar', 'Rupa gambar', 'Kendali', 'Suara', 'Kenyamanan', 'Pakaian', 'Film dan foto'];
+const PANEL = ['Balapan', 'Cuaca', 'Mutu gambar', 'Rupa gambar', 'Kendali', 'Suara', 'Kenyamanan', 'Pakaian', 'Film dan foto', 'Bahasa / Language'];
 const turunKe = (nama) => 2 + PANEL.indexOf(nama); // dari papan pertama; dua papan teratas tak berpanel
 
 async function semuaLayar(p, tekan, lulus) {
@@ -425,7 +425,7 @@ for (const giliran of [['papan', 'xbox'], ['playstation']]) {
   await denganChrome({ defaultViewport: { width: 1280, height: 720 } }, async (browser) => {
     for (const nama of giliran) {
       const lulus = (teks) => console.log(`lulus ${nama}: ${teks}`);
-      const p = await bukaHalaman(browser, `${o.url}uji/antarmuka.html?bersih`);
+      const p = await bukaHalaman(browser, `${o.url}uji/antarmuka.html?bersih&bahasa=id`);
       if (nama === 'papan') {
         await semuaLayar(p, penekan(p, nama), lulus);
         await pemetaanUlang(p, lulus);

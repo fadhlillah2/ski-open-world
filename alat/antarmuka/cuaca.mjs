@@ -25,7 +25,7 @@ const jarak = (a, b) => Math.hypot(...a.pos.map((v, i) => v - b.pos[i]));
 
 await denganChrome({ defaultViewport: { width: 1280, height: 720 } }, async (browser) => {
   for (const nama of o.perangkat.split(',')) {
-    const p = await bukaHalaman(browser, `${o.url}?jalur=${JALUR[nama]}&laju=10&pilot=1&mutu=${o.mutu}`);
+    const p = await bukaHalaman(browser, `${o.url}?jalur=${JALUR[nama]}&laju=10&pilot=1&bahasa=id&mutu=${o.mutu}`);
     let muat = 0;
     p.on('domcontentloaded', () => { muat++; });
     await p.evaluate(() => { window.__tanda = 'halaman yang sama'; });

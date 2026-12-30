@@ -4,6 +4,7 @@ import { aturKontak, pasangKabut, buatDerau, sisipShader, uniformBersama } from 
 import { buatCahaya } from '../render/cahaya.js';
 import { buatCuaca } from '../render/cuaca.js';
 import { muatLangit, muatPanorama } from '../render/langit.js';
+import { t } from '../antarmuka/bahasa.js';
 import { buatRenderMedan } from '../render/medan.js';
 import { buatMutu } from '../render/mutu.js';
 import { buatBatu, muatAsetBatu } from '../render/batu.js';
@@ -48,11 +49,11 @@ export async function muatAdegan({ renderer, aset, medan, permainan, namaMutu, k
   const ukur = buatUkur(renderer);
   pasangKabut(scene);
   buatDerau(renderer);
-  maju(0, 'Memuat langit');
+  maju(0, t('Memuat langit'));
   const [langit, panorama, [asetHutan, asetBatu, karakter]] = await Promise.all([
     muatLangit({ renderer, scene, mutu }), muatPanorama({ renderer, scene, medan }), aset,
   ]);
-  maju(0.3, 'Membentuk lereng');
+  maju(0.3, t('Membentuk lereng'));
   // Shader disusun di latar begitu bahannya ada, selagi bagian berikutnya dibangun; satu per satu di frame pertama jauh lebih lama.
   // Target tiruan menyamakan ruang warna dengan target pasca supaya programnya terpakai.
   const shader = [], tiruan = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
@@ -72,14 +73,14 @@ export async function muatAdegan({ renderer, aset, medan, permainan, namaMutu, k
   scene.add(orang.pemain.objek, orang.teman.objek);
   susunShader();
   shader.push(pasca.susun(salju.adegan));
-  maju(0.6, 'Menanam hutan');
+  maju(0.6, t('Menanam hutan'));
   await new Promise((r) => { setTimeout(r); });
   const hutan = await buatHutan({ renderer, scene, medan, mutu: MUTU_HUTAN[namaMutu], aset: asetHutan, sisipShader });
   hutan.grup.renderOrder = 1;
   const batu = await buatBatu({ renderer, scene, medan, mutu: MUTU_HUTAN[namaMutu], aset: asetBatu, sisipShader });
 
   susunShader();
-  maju(0.8, 'Membangun lift dan pondok');
+  maju(0.8, t('Membangun lift dan pondok'));
   const properti = await buatProperti({ scene, renderer, medan, lift: permainan.lift, tabrakan: permainan.rintangan, mutu });
 
   pasca.tandai(orang.pemain.objek, () => permainan.pemain.keadaan.com);

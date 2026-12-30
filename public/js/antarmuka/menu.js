@@ -1,4 +1,5 @@
 // Menu jeda: tiang papan arah di kiri, panel pengaturan di kanan. Seluruhnya bisa dijalankan lewat nav(arah).
+import { t } from './bahasa.js';
 import { bisaFokus, elemen, fokus, geserFokus, teks, tulis } from './fokus.js';
 import { waktu } from './format.js';
 import { aman, cakram, gambar, ikonMedali, ikonNav, ikonTombol } from './ikon.js';
@@ -6,27 +7,33 @@ import { SETELAN, WARNA, bacaWaktu, medaliUntuk } from './setelan.js';
 import { ACUAN } from '../balap/acuan.js';
 import { AKSI } from '../masukan/peta-tombol.js';
 
-const CUACA = [
-  ['pagi', 'Cerah pagi', 'Matahari rendah dari timur, pandangan jauh'],
-  ['senja', 'Senja', 'Cahaya hangat dan bayangan panjang'],
-  ['mendung', 'Mendung berkabut', 'Cahaya datar, lereng sulit dibaca'],
-  ['salju', 'Hujan salju', 'Angin kencang dan salju baru'],
+// Fungsi, sebab bahasa baru diketahui sesudah modul ini dimuat.
+const CUACA = () => [
+  ['pagi', t('Cerah pagi'), t('Matahari rendah dari timur, pandangan jauh')],
+  ['senja', t('Senja'), t('Cahaya hangat dan bayangan panjang')],
+  ['mendung', t('Mendung berkabut'), t('Cahaya datar, lereng sulit dibaca')],
+  ['salju', t('Hujan salju'), t('Angin kencang dan salju baru')],
 ];
-const MUTU = [
-  ['ringan', 'Ringan', 'Paling lancar, cocok untuk laptop lama'],
-  ['sedang', 'Sedang', 'Bayangan dan hutan lebih sederhana'],
-  ['tinggi', 'Tinggi', 'Bayangan, salju, dan hutan lengkap'],
-  ['ultra', 'Ultra', 'Untuk kartu grafis terpisah'],
+const MUTU = () => [
+  ['ringan', t('Ringan'), t('Paling lancar, cocok untuk laptop lama')],
+  ['sedang', t('Sedang'), t('Bayangan dan hutan lebih sederhana')],
+  ['tinggi', t('Tinggi'), t('Bayangan, salju, dan hutan lengkap')],
+  ['ultra', 'Ultra', t('Untuk kartu grafis terpisah')],
 ];
-const RUPA = [
-  ['saku', 'Kamera saku', 'Seperti rekaman teman yang meluncur di belakangmu'],
-  ['jernih', 'Jernih', 'Tajam dan bersih, tanpa rupa rekaman'],
+const RUPA = () => [
+  ['saku', t('Kamera saku'), t('Seperti rekaman teman yang meluncur di belakangmu')],
+  ['jernih', t('Jernih'), t('Tajam dan bersih, tanpa rupa rekaman')],
+];
+// Ditulis dalam dua bahasa sekaligus: pemilihnya mungkin tak membaca bahasa yang sedang tampil.
+const BAHASA = [
+  ['id', 'Indonesia', 'Semua teks dalam bahasa Indonesia'],
+  ['en', 'English', 'All text in English'],
 ];
 const persen = (v) => `${Math.round(v * 100)}%`;
-const UKURAN = { 1: 'Biasa', 1.15: 'Besar', 1.3: 'Paling besar' };
+const ukuran = (v) => ({ 1: t('Biasa'), 1.15: t('Besar'), 1.3: t('Paling besar') })[v];
 
 export function buatMenu({ masukan, setelan, simpan, balapan, paketPakaian, saat }) {
-  const akar = elemen(`<section class="layar menu" aria-label="Menu jeda">
+  const akar = elemen(`<section class="layar menu" aria-label="${t('Menu jeda')}">
     <nav class="papan-arah"><div class="tiang"></div></nav>
     <div class="panel enamel"><h2></h2><div class="gulir"></div></div>
     <div class="bantuan-tombol"></div></section>`);
@@ -83,8 +90,7 @@ export function buatMenu({ masukan, setelan, simpan, balapan, paketPakaian, saat
     });
     const [kiri, tengah, kanan] = el.querySelector('.pilihan').children;
     const segar = () => {
-      const t = tampil(setelan.isi[nama]);
-      tulis(tengah, t);
+      tulis(tengah, tampil(setelan.isi[nama]));
       el.setAttribute('aria-valuenow', opsi.indexOf(setelan.isi[nama]) + 1);
       el.setAttribute('aria-valuetext', tengah.textContent);
     };
@@ -118,13 +124,13 @@ export function buatMenu({ masukan, setelan, simpan, balapan, paketPakaian, saat
   const jenisPad = () => (masukan.perangkat === 'papan' ? 'xbox' : masukan.perangkat);
   function kendali() {
     const barisAksi = AKSI.map(({ id, nama }) => {
-      const el = baris(`<div class="baris" role="button" tabindex="0" data-fokus><span>${nama}</span><span class="kolom" data-kolom="papan"></span><span class="kolom" data-kolom="pad"></span></div>`, {
+      const el = baris(`<div class="baris" role="button" tabindex="0" data-fokus><span>${t(nama)}</span><span class="kolom" data-kolom="papan"></span><span class="kolom" data-kolom="pad"></span></div>`, {
         ubah(arah) { kolom = arah > 0 ? 'pad' : 'papan'; segarKolom(); },
         async pilih() {
           const jenis = kolom;
           const sel = el.querySelector(`[data-kolom=${jenis}]`);
           sel.classList.add('tunggu');
-          tulis(sel, 'Tekan tombol');
+          tulis(sel, jenis === 'pad' ? t('Tekan tombol|pad') : t('Tekan tombol'));
           ditolak = false;
           const selesai = masukan.tangkap(jenis, id);
           perbaruiBantuan();
@@ -146,11 +152,11 @@ export function buatMenu({ masukan, setelan, simpan, balapan, paketPakaian, saat
     const segarTombol = () => barisAksi.forEach((b) => b.segar());
     segarTombol();
     return [
-      elemen('<div class="kepala"><span>Pilih baris lalu tekan tombol baru</span><span>Keyboard</span><span>Controller</span></div>'),
+      elemen(`<div class="kepala"><span>${t('Pilih baris lalu tekan tombol baru')}</span><span>Keyboard</span><span>Controller</span></div>`),
       ...barisAksi,
-      catatan('Salto: tekan maju atau rem saat di udara. Di controller, stik kiri ke depan atau ke belakang.'),
-      geser('getar', 'Getaran controller'),
-      baris('<button class="baris" data-fokus><span>Kembalikan tombol bawaan</span></button>', { pilih() { masukan.pulihkan(); segarTombol(); } }),
+      catatan(t('Salto: tekan maju atau rem saat di udara. Di controller, stik kiri ke depan atau ke belakang.')),
+      geser('getar', t('Getaran controller')),
+      baris(`<button class="baris" data-fokus><span>${t('Kembalikan tombol bawaan')}</span></button>`, { pilih() { masukan.pulihkan(); segarTombol(); } }),
     ];
   }
   function segarKolom() {
@@ -158,36 +164,37 @@ export function buatMenu({ masukan, setelan, simpan, balapan, paketPakaian, saat
   }
 
   function paket() {
-    const el = pilihan('pakaian', 'Paket', (v) => (v === 'sendiri' ? 'Pilihan sendiri' : aman(paketPakaian[v] ?? v)),
+    const el = pilihan('pakaian', t('Paket'), (v) => (v === 'sendiri' ? t('Pilihan sendiri') : aman(t(paketPakaian[v] ?? v))),
       SETELAN.pakaian.opsi.filter((k) => k === 'sendiri' || k in paketPakaian));
     el.querySelector('.pilihan').classList.add('lebar');
     return el;
   }
-  const warna = (nama, label) => pilihan(nama, label, (v) => (paketPakaian && setelan.isi.pakaian !== 'sendiri') ? 'Ikut paket' : `<i class="contoh" style="background:${v}"></i>${WARNA.find((w) => w.nilai === v).teks}`);
+  const warna = (nama, label) => pilihan(nama, label, (v) => (paketPakaian && setelan.isi.pakaian !== 'sendiri') ? t('Ikut paket') : `<i class="contoh" style="background:${v}"></i>${t(WARNA.find((w) => w.nilai === v).teks)}`);
 
   const BAGIAN = [
-    { nama: 'Lanjut meluncur', pilih: () => saat.lanjut() },
-    { nama: 'Buka peta', pilih: () => saat.peta() },
-    { nama: 'Balapan', judul: 'Pilih balapan', isi: () => balapan().map((b) => {
+    { nama: t('Lanjut meluncur'), pilih: () => saat.lanjut() },
+    { nama: t('Buka peta'), pilih: () => saat.peta() },
+    { nama: t('Balapan'), judul: t('Pilih balapan'), isi: () => balapan().map((b) => {
       const rekor = bacaWaktu(simpan, b.id)[0];
       const medali = rekor && medaliUntuk(ACUAN[b.id], rekor.waktu);
-      return baris(`<button class="baris besar" data-fokus>${b.jalur ? cakram(b.jalur).replace('class="ikon', 'style="height:1.9em;width:1.9em" class="ikon') : gambar('bendera')}<span>${aman(b.nama)}<small>${aman(b.keterangan)}</small></span><span class="nilai angka">${medali ? ikonMedali(medali) : ''}${rekor ? waktu(rekor.waktu) : 'Belum ada waktu'}</span></button>`, { pilih: () => saat.balapan(b.id) });
+      return baris(`<button class="baris besar" data-fokus>${b.jalur ? cakram(b.jalur).replace('class="ikon', 'style="height:1.9em;width:1.9em" class="ikon') : gambar('bendera')}<span>${aman(t(b.nama))}<small>${aman(b.keterangan)}</small></span><span class="nilai angka">${medali ? ikonMedali(medali) : ''}${rekor ? waktu(rekor.waktu) : t('Belum ada waktu')}</span></button>`, { pilih: () => saat.balapan(b.id) });
     }) },
-    { nama: 'Cuaca', judul: 'Cuaca di gunung', isi: () => satuDari('kondisi', CUACA, true) },
-    { nama: 'Mutu gambar', judul: 'Mutu gambar', isi: () => [...satuDari('mutu', MUTU), catatan('Pilihan baru dipakai sesudah halaman dimuat ulang.')] },
-    { nama: 'Rupa gambar', judul: 'Rupa gambar', isi: () => satuDari('rupa', RUPA) },
-    { nama: 'Kendali', judul: 'Kendali', kelas: 'kendali', isi: kendali },
-    { nama: 'Suara', judul: 'Suara', isi: () => [geser('suaraUtama', 'Semua suara'), geser('suaraAngin', 'Angin'), geser('suaraSki', 'Ski di salju'), geser('suaraSekitar', 'Lift dan orang lain')] },
-    { nama: 'Kenyamanan', judul: 'Kenyamanan', isi: () => [
-      geser('guncangan', 'Guncangan kamera'), geser('blur', 'Blur gerak'),
-      saklar('bantuanBelok', 'Bantuan belok', 'Ski menyusuri jalur saat kamu tidak membelok'),
-      pilihan('ukuranTeks', 'Ukuran teks', (v) => UKURAN[v]),
+    { nama: t('Cuaca'), judul: t('Cuaca di gunung'), isi: () => satuDari('kondisi', CUACA(), true) },
+    { nama: t('Mutu gambar'), judul: t('Mutu gambar'), isi: () => [...satuDari('mutu', MUTU()), catatan(t('Pilihan baru dipakai sesudah halaman dimuat ulang.'))] },
+    { nama: t('Rupa gambar'), judul: t('Rupa gambar'), isi: () => satuDari('rupa', RUPA()) },
+    { nama: t('Kendali'), judul: t('Kendali'), kelas: 'kendali', isi: kendali },
+    { nama: t('Suara'), judul: t('Suara'), isi: () => [geser('suaraUtama', t('Semua suara')), geser('suaraAngin', t('Angin')), geser('suaraSki', t('Ski di salju')), geser('suaraSekitar', t('Lift dan orang lain'))] },
+    { nama: t('Kenyamanan'), judul: t('Kenyamanan'), isi: () => [
+      geser('guncangan', t('Guncangan kamera')), geser('blur', t('Blur gerak')),
+      saklar('bantuanBelok', t('Bantuan belok'), t('Ski menyusuri jalur saat kamu tidak membelok')),
+      pilihan('ukuranTeks', t('Ukuran teks'), ukuran),
     ] },
-    { nama: 'Pakaian', judul: 'Pakaian', isi: () => [...(paketPakaian ? [paket()] : []), warna('jaket', 'Jaket'), warna('celana', 'Celana'), warna('helm', 'Helm')] },
-    { nama: 'Film dan foto', judul: 'Film dan foto', isi: () => [
-      baris(`<button class="baris besar" data-fokus>${gambar('film')}<span>Mulai mode film<small>Semua tulisan hilang, permainan tetap jalan. Tombol jeda mengembalikannya</small></span></button>`, { pilih: () => saat.film() }),
-      baris(`<button class="baris besar" data-fokus>${gambar('foto')}<span>Mulai mode foto<small>Dunia berhenti, kamera bisa digerakkan</small></span></button>`, { pilih: () => saat.foto() }),
+    { nama: t('Pakaian'), judul: t('Pakaian'), isi: () => [...(paketPakaian ? [paket()] : []), warna('jaket', t('Jaket')), warna('celana', t('Celana')), warna('helm', t('Helm'))] },
+    { nama: t('Film dan foto'), judul: t('Film dan foto'), isi: () => [
+      baris(`<button class="baris besar" data-fokus>${gambar('film')}<span>${t('Mulai mode film')}<small>${t('Semua tulisan hilang, permainan tetap jalan. Tombol jeda mengembalikannya')}</small></span></button>`, { pilih: () => saat.film() }),
+      baris(`<button class="baris besar" data-fokus>${gambar('foto')}<span>${t('Mulai mode foto')}<small>${t('Dunia berhenti, kamera bisa digerakkan')}</small></span></button>`, { pilih: () => saat.foto() }),
     ] },
+    { nama: 'Bahasa / Language', judul: 'Bahasa / Language', isi: () => [...satuDari('bahasa', BAHASA), catatan('Pilihan baru dipakai sesudah halaman dimuat ulang. Reload the page to apply your choice.')] },
   ];
 
   const papan = BAGIAN.map((b) => {
@@ -225,10 +232,10 @@ export function buatMenu({ masukan, setelan, simpan, balapan, paketPakaian, saat
   masukan.dengar('ditolak', () => { ditolak = true; perbaruiBantuan(); });
   function perbaruiBantuan() {
     const p = masukan.perangkat, el = document.activeElement, { ubah, pilih } = laku.get(el) ?? {};
-    const batal = `<span>${ikonNav(p, 'jeda')} Batal</span>${ditolak ? '<span role="status">Ctrl dan Alt dipakai browser. Tekan tombol lain</span>' : ''}`;
-    const kiriKanan = ubah ? `<span>${ikonNav(p, 'kiri')}${ikonNav(p, 'kanan')} ${pilih && el.closest('.kendali') ? 'Keyboard atau controller' : 'Ubah'}</span>` : '';
+    const batal = `<span>${ikonNav(p, 'jeda')} ${t('Batal')}</span>${ditolak ? `<span role="status">${t('Ctrl dan Alt dipakai browser. Tekan tombol lain')}</span>` : ''}`;
+    const kiriKanan = ubah ? `<span>${ikonNav(p, 'kiri')}${ikonNav(p, 'kanan')} ${pilih && el.closest('.kendali') ? t('Keyboard atau controller') : t('Ubah')}</span>` : '';
     tulis(bantuan, masukan.menangkap ? batal
-      : `${ubah && !pilih ? '' : `<span>${ikonNav(p, 'pilih')} ${ubah && el.closest('.kendali') ? 'Ganti tombol' : 'Pilih'}</span>`}${kiriKanan}<span>${ikonNav(p, 'kembali')} ${diPanel() ? 'Kembali' : 'Lanjut meluncur'}</span>`);
+      : `${ubah && !pilih ? '' : `<span>${ikonNav(p, 'pilih')} ${ubah && el.closest('.kendali') ? t('Ganti tombol') : t('Pilih')}</span>`}${kiriKanan}<span>${ikonNav(p, 'kembali')} ${diPanel() ? t('Kembali') : t('Lanjut meluncur')}</span>`);
   }
   let terakhir = papan[0];
   akar.addEventListener('focusin', (e) => { terakhir = e.target; perbaruiBantuan(); });

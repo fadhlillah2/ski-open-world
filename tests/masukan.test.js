@@ -635,6 +635,14 @@ test('nilai dari URL berlaku di halaman ini saja: yang tersimpan hanya kunci yan
   assert.equal(buatSetelan({ simpan }).isi.mutu, 'tinggi');
 });
 
+test('bahasa ikut browser sampai pemain memilih, dan pilihannya tersimpan', () => {
+  const simpan = simpananPalsu(), bahasa = (bahasaBrowser) => buatSetelan({ simpan, bahasaBrowser }).isi.bahasa;
+  assert.deepEqual([undefined, 'id', 'id-ID', 'en-US', 'fr', 'idn'].map(bahasa), ['id', 'id', 'id', 'en', 'en', 'en']);
+  buatSetelan({ simpan }).ubah('bahasa', 'en');
+  assert.equal(bahasa('id-ID'), 'en');
+  assert.throws(() => buatSetelan({ simpan }).ubah('bahasa', 'fr'));
+});
+
 test('paket pakaian tersimpan, dan memilih warna satuan beralih ke pilihan sendiri', () => {
   const simpan = simpananPalsu();
   const s = buatSetelan({ simpan });

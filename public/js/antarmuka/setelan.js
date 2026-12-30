@@ -20,6 +20,7 @@ const PAKET = ['sendiri', 'biruKrem', 'merahArang', 'zaitunPasir', 'abuMarun', '
 
 const pecahan = { min: 0, max: 1, langkah: 0.1 };
 export const SETELAN = {
+  bahasa: { bawaan: 'id', opsi: ['id', 'en'] },
   kondisi: { bawaan: 'pagi', opsi: ['pagi', 'senja', 'mendung', 'salju'] },
   mutu: { bawaan: 'tinggi', opsi: ['ringan', 'sedang', 'tinggi', 'ultra'] },
   rupa: { bawaan: 'saku', opsi: ['saku', 'jernih'] },
@@ -65,8 +66,10 @@ function tulis(simpan, kunci, isi) {
   }
 }
 
-export function buatSetelan({ simpan = simpananBrowser(), kurangiGerak = false } = {}) {
+// bahasaBrowser = navigator.language; menentukan bahasa selama pemain belum memilih.
+export function buatSetelan({ simpan = simpananBrowser(), kurangiGerak = false, bahasaBrowser = 'id' } = {}) {
   const isi = Object.fromEntries(Object.entries(SETELAN).map(([k, s]) => [k, s.bawaan]));
+  isi.bahasa = /^id\b/i.test(bahasaBrowser) ? 'id' : 'en';
   if (kurangiGerak) Object.assign(isi, { guncangan: 0.2, blur: 0 });
   for (const [k, v] of Object.entries(baca(simpan, KUNCI))) if (sah(k, v)) isi[k] = v;
   const pendengar = new Set();

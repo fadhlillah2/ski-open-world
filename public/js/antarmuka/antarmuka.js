@@ -1,27 +1,31 @@
 // Perakit antarmuka: layar awal, HUD, menu jeda, peta, hasil. HTML di atas kanvas; data masuk lewat fungsi.
 import { simpananBrowser } from '../masukan/simpanan.js';
+import { aturBahasa, t } from './bahasa.js';
 import { elemen, fokus, lepasFokus, teks, tulis } from './fokus.js';
 import { buatHasil } from './hasil.js';
 import { buatHud } from './hud.js';
 import { ikonNav, ikonTombol } from './ikon.js';
 import { buatMenu } from './menu.js';
 import { buatPeta } from './peta.js';
-import { bacaWaktu, buatSetelan, catatWaktu } from './setelan.js';
+import { SETELAN, bacaWaktu, buatSetelan, catatWaktu } from './setelan.js';
 
 const bungkus = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 /* saat = { mulai(), balapan(id), foto(), layar(nama) } semuanya opsional.
    paketPakaian = { kunci: teks } untuk baris paket di menu Pakaian; tanpa itu barisnya tidak ada.
+   bahasa = 'id' | 'en' dari URL, menang atas simpanan.
    Layar: 'awal' | 'main' | 'jeda' | 'peta' | 'hasil' | 'foto'. */
-export function buatAntarmuka({ masukan, paketPakaian = null, saat = {} }) {
+export function buatAntarmuka({ masukan, paketPakaian = null, bahasa = null, saat = {} }) {
   const simpan = simpananBrowser();
   const kurangiGerak = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const setelan = buatSetelan({ simpan, kurangiGerak });
-  const akar = elemen(`<div class="ski-ui" lang="id">
-    <section class="layar awal memuat" aria-label="Layar awal">
+  const setelan = buatSetelan({ simpan, kurangiGerak, bahasaBrowser: navigator.language });
+  if (SETELAN.bahasa.opsi.includes(bahasa)) setelan.isi.bahasa = bahasa;
+  aturBahasa(document.documentElement.lang = setelan.isi.bahasa);
+  const akar = elemen(`<div class="ski-ui" lang="${setelan.isi.bahasa}">
+    <section class="layar awal memuat" aria-label="${t('Layar awal')}">
       <div class="tiang"></div>
       <div class="papan-arah"><div class="papan judul"><h1>Gunung Arunika</h1></div><button class="papan ajak" data-fokus aria-disabled="true"><span role="status"></span><span class="angka" aria-hidden="true"></span></button></div>
-      <p class="sumber">Data: ©swisstopo, © DLR/Airbus (Copernicus), © ESA WorldCover (CC BY 4.0). <a href="aset/SUMBER.md" target="_blank" rel="noopener">Sumber dan lisensi</a></p>
+      <p class="sumber">Data: ©swisstopo, © DLR/Airbus (Copernicus), © ESA WorldCover (CC BY 4.0). <a href="aset/SUMBER.md" target="_blank" rel="noopener">${t('Sumber dan lisensi')}</a></p>
     </section>
     <div class="catatan-foto"></div></div>`);
   document.body.append(akar);
@@ -77,7 +81,7 @@ export function buatAntarmuka({ masukan, paketPakaian = null, saat = {} }) {
   function aturFilm(ya) {
     film = ya;
     akar.classList.toggle('film', ya);
-    if (!ya) hud.pesan('Tampilan muncul lagi', 1.6);
+    if (!ya) hud.pesan(t('Tampilan muncul lagi'), 1.6);
     sisaCatatan = ya ? 4 : 0;
     segarPerangkat();
   }
@@ -100,14 +104,14 @@ export function buatAntarmuka({ masukan, paketPakaian = null, saat = {} }) {
 
   function segarPerangkat() {
     const p = masukan.perangkat;
-    if (layar === 'awal' && siap) tulis(ajak, `<span role="status">Mulai meluncur</span>${ikonNav(p, 'pilih')}`);
+    if (layar === 'awal' && siap) tulis(ajak, `<span role="status">${t('Mulai meluncur')}</span>${ikonNav(p, 'pilih')}`);
     if (layar === 'jeda') menu.segar();
     if (layar === 'peta') peta.segar();
     if (layar === 'hasil') hasil.segar();
     const putar = p === 'papan' ? ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'] : ['stikKanan'], zoom = p === 'papan' ? ['KeyQ', 'KeyE'] : [6, 7];
     const tombol = (daftar) => daftar.map((k) => ikonTombol(p, k)).join('');
-    tulis(catatanFoto, layar === 'main' ? `<span>${ikonNav(p, 'jeda')} Tampilkan lagi</span>`
-      : `<span>${ikonNav(p, 'pilih')} Simpan foto</span><span>${tombol(putar)} Putar kamera</span><span>${tombol(zoom)} Mundur, maju</span><span>${ikonNav(p, 'kembali')} Keluar</span>`);
+    tulis(catatanFoto, layar === 'main' ? `<span>${ikonNav(p, 'jeda')} ${t('Tampilkan lagi')}</span>`
+      : `<span>${ikonNav(p, 'pilih')} ${t('Simpan foto')}</span><span>${tombol(putar)} ${t('Putar kamera')}</span><span>${tombol(zoom)} ${t('Mundur, maju')}</span><span>${ikonNav(p, 'kembali')} ${t('Keluar')}</span>`);
   }
 
   function mulai() {
@@ -122,26 +126,26 @@ export function buatAntarmuka({ masukan, paketPakaian = null, saat = {} }) {
   masukan.dengar('cabut', () => {
     if (layar === 'main') ganti('jeda');
   });
-  masukan.dengar('pasang', () => hud.pesan('Controller tersambung'));
-  masukan.dengar('asing', () => hud.pesan('Controller ini tidak didukung. Pakai controller Xbox atau PlayStation, atau keyboard', 7));
+  masukan.dengar('pasang', () => hud.pesan(t('Controller tersambung')));
+  masukan.dengar('asing', () => hud.pesan(t('Controller ini tidak didukung. Pakai controller Xbox atau PlayStation, atau keyboard'), 7));
   addEventListener('blur', () => { if (layar === 'main' && !window.__rekam) ganti('jeda'); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && layar === 'main') ganti('jeda'); });
 
   // Kursi dan kabin lewat di atas jalur dan lift lain; itu bukan sampai di sana.
   const menumpang = () => (kini.faseLift ? kini.faseLift === 'menumpang' : !!kini.diLift);
   function infoTujuan() {
-    const t = peta.tujuan;
-    if (!t || !kini.pos) return null;
-    const dx = t.x - kini.pos[0];
-    const dz = t.z - kini.pos[2];
+    const { tujuan } = peta;
+    if (!tujuan || !kini.pos) return null;
+    const dx = tujuan.x - kini.pos[0];
+    const dz = tujuan.z - kini.pos[2];
     const jarak = Math.hypot(dx, dz);
-    if (!menumpang() && (jarak < 30 || (t.jenis === 'jalur' && t.id === kini.jalurId))) {
+    if (!menumpang() && (jarak < 30 || (tujuan.jenis === 'jalur' && tujuan.id === kini.jalurId))) {
       peta.hapusTujuan();
-      hud.pesan(`Sampai di ${t.nama}`);
+      hud.pesan(t('Sampai di {nama}', { nama: t(tujuan.nama) }));
       return null;
     }
     // Maju = (-sin arah, -cos arah); sudut positif = di sebelah kanan.
-    return { ...t, jarak, sudut: bungkus(kini.arah - Math.atan2(-dx, -dz)) };
+    return { ...tujuan, jarak, sudut: bungkus(kini.arah - Math.atan2(-dx, -dz)) };
   }
 
   const catatHasil = (h) => (h.sah ? catatWaktu(simpan, h.id, h.waktu) : { daftar: bacaWaktu(simpan, h.id), urutan: -1 });
@@ -180,9 +184,9 @@ export function buatAntarmuka({ masukan, paketPakaian = null, saat = {} }) {
       fokus(ajak);
     },
     gagalMuat(galat) {
-      const pesan = /webgl|EXT_/i.test(galat) ? 'Browser ini tidak menyediakan WebGL2. Coba browser lain, atau nyalakan akselerasi grafisnya.'
-        : /fetch|network|load failed|gagal dimuat|: \d{3}$/i.test(galat) ? 'Berkasnya tidak terkirim. Pastikan server permainan masih jalan.' : 'Rinciannya ada di konsol browser.';
-      ajak.replaceWith(elemen(`<div class="galat" role="alert"><b>Gunung gagal dimuat.</b> <span></span> Muat ulang halaman untuk mencoba lagi.</div>`));
+      const pesan = /webgl|EXT_/i.test(galat) ? t('Browser ini tidak menyediakan WebGL2. Coba browser lain, atau nyalakan akselerasi grafisnya.')
+        : /fetch|network|load failed|gagal dimuat|: \d{3}$/i.test(galat) ? t('Berkasnya tidak terkirim. Pastikan server permainan masih jalan.') : t('Rinciannya ada di konsol browser.');
+      ajak.replaceWith(elemen(`<div class="galat" role="alert"><b>${t('Gunung gagal dimuat.')}</b> <span></span> ${t('Muat ulang halaman untuk mencoba lagi.')}</div>`));
       teks(awal.querySelector('.galat span'), pesan);
     },
 

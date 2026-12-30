@@ -97,7 +97,7 @@ const paketPakaian = url.has('tanpapaket') ? undefined : {
   langitMerah: 'Biru langit, celana merah', hitamBata: 'Hitam, celana bata', pasirZaitun: 'Pasir, celana zaitun',
   hijauArang: 'Hijau pinus, celana arang', oranyeBiru: 'Jingga bata, celana biru abu',
 };
-const ui = buatAntarmuka({ masukan, paketPakaian, saat: { mulai: catat('mulai'), balapan: catat('balapan'), foto: catat('foto'), layar: catat('layar') } });
+const ui = buatAntarmuka({ masukan, paketPakaian, bahasa: url.get('bahasa') ?? 'id', saat: { mulai: catat('mulai'), balapan: catat('balapan'), foto: catat('foto'), layar: catat('layar') } });
 ui.setelan.dengar((nama, nilai) => window.__kabar.push(['setelan', [nama, nilai]]));
 
 const info = { laju: 0, pos: [120, 0, 60], arah: -2.2, jalurId: 0, dekatLift: null, diLift: false, jatuh: false, trik: null, balapan: null };

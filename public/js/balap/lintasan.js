@@ -1,4 +1,5 @@
 // Menata gerbang, start, finis, dan garis balap di atas garis jalur. Semua dihitung dari medan saat jalan.
+import { t } from '../antarmuka/bahasa.js';
 import { jepit, bungkus, buatAcak } from '../fisika/mat.js';
 
 // Ukuran menurut aturan FIS: gerbang slalom raksasa selebar 4-8 m, slalom 4-6 m; jarak antartiang belok
@@ -102,7 +103,8 @@ export function susunLintasan(medan, d) {
   return {
     ...d, jalur: j.id, start, finis, gerbang, pos, panjang, turun: turunTotal, garis: { x: gx, z: gz, arah: ga, lengkung: gk, n: N },
     lebarJalur: Math.max(...j.lebar),
-    keterangan: d.jenis === 'cepat' ? `Lawan ${d.lawan} pemain, ${panjang} m, turun ${turunTotal} m` : `${gerbang.length} gerbang, ${panjang} m, turun ${turunTotal} m`,
+    keterangan: d.jenis === 'cepat' ? t('Lawan {lawan} pemain, {panjang} m, turun {turun} m', { lawan: d.lawan, panjang, turun: turunTotal })
+      : t('{gerbang} gerbang, {panjang} m, turun {turun} m', { gerbang: gerbang.length, panjang, turun: turunTotal }),
   };
 }
 

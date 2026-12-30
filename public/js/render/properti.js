@@ -1,5 +1,6 @@
 // Perakit benda resor: lift, stasiun, bangunan, rambu, jaring, gerbang lomba, taman, mesin. Semua ditempatkan lewat data.
 import * as THREE from 'three';
+import { t } from '../antarmuka/bahasa.js';
 import { LEBAR_KAIN, kenaGerbang } from '../balap/senggol.js';
 import { campur, derau, halus, jepit, qKali, qPutar, qSumbu } from '../fisika/mat.js';
 import * as Bahan from './properti/bahan.js';
@@ -220,8 +221,8 @@ export async function buatProperti({ scene, renderer, medan, lift: sistem, tabra
       const a = fx * r.W, b = fz * r.D, puncak = r.soket + r.lantai * (r.tinggiLantai ?? 2.7) + w * (r.miring ?? 0.42);
       if (acak(o.x + fx, o.z) < 0.75) { const q = { x: o.x + a * c + b * s, y: y + puncak + 1.85, z: o.z - a * s + b * c, benih: acak(o.z, o.x) * 100 }; h.asap.push(q); asap.push(q); }
     }
-    if (o.nama && o.jenis !== 'chalet' && o.jenis !== 'gubuk') lembarDi(h, o.x, y, o.z, ry, r.pintu ? -2.6 : 0, r.soket + (r.lantai > 1 ? 2.62 : 2.72), d + 0.12 + (r.lantai > 1 ? 0.12 : 0), PI, 4.4, 0.5, Tulisan.teksPolos(atlas, o.nama.toUpperCase(), { w: 704, h: 80, latar: '#3a2415', warna: '#f3e7cf' }));
-    else if (o.nama && o.jenis === 'gubuk') lembarDi(h, o.x, y, o.z, ry, 0, r.soket + 2.42 + 0.12, d + 0.17, PI, 1.7, 0.24, Tulisan.teksPolos(atlas, o.nama.toUpperCase(), { w: 420, h: 60, latar: '#3a2415', warna: '#f3e7cf' }));
+    if (o.nama && o.jenis !== 'chalet' && o.jenis !== 'gubuk') lembarDi(h, o.x, y, o.z, ry, r.pintu ? -2.6 : 0, r.soket + (r.lantai > 1 ? 2.62 : 2.72), d + 0.12 + (r.lantai > 1 ? 0.12 : 0), PI, 4.4, 0.5, Tulisan.teksPolos(atlas, t(o.nama).toUpperCase(), { w: 704, h: 80, latar: '#3a2415', warna: '#f3e7cf' }));
+    else if (o.nama && o.jenis === 'gubuk') lembarDi(h, o.x, y, o.z, ry, 0, r.soket + 2.42 + 0.12, d + 0.17, PI, 1.7, 0.24, Tulisan.teksPolos(atlas, t(o.nama).toUpperCase(), { w: 420, h: 60, latar: '#3a2415', warna: '#f3e7cf' }));
   }
   // Jaring pengaman seperti yang lama berdiri di gunung: tiang miring, kain kendur dan menggelembung, sebagian ruas rebah, kaki tertimbun.
   // Semua ragam diambil dari letak dunia, jadi dua bentangan yang menyambung bertemu tepat. Tabrakannya tetap garis lurus semula.
@@ -298,7 +299,7 @@ export async function buatProperti({ scene, renderer, medan, lift: sistem, tabra
     const b = buatLentur(h, { jenis: 'gerbang', id: o.id ?? null, x, y, z, ry: o.arah, bagian, w: 8, redam: 0.22, lebar: g });
     rebahkan(b);
   }
-  const tulisanGawang = (o) => Tulisan.teksPolos(atlas, o.teks ?? 'FINIS', { w: Math.min(1000, Math.round(((o.lebar ?? 10) - 0.5) * 96)), h: 96, latar: '#93211e' });
+  const tulisanGawang = (o) => Tulisan.teksPolos(atlas, t(o.teks ?? 'FINIS'), { w: Math.min(1000, Math.round(((o.lebar ?? 10) - 0.5) * 96)), h: 96, latar: '#93211e' });
   const PASANG = {
     tiang(h, o) {
       const j = jalurDari.get(o.jalur), rgb = o.warna ? CAT[o.warna] : TINGKAT[j?.tingkat ?? 'biru'], y = Y(o.x, o.z), bagian = [[ambil('tiang'), taruh(h, 'tiang', o.x, y, o.z, o.arah, rgb), 0]];
@@ -402,7 +403,7 @@ export async function buatProperti({ scene, renderer, medan, lift: sistem, tabra
     for (const [ujung, x, z, ry, y] of [[0, l.data.bawah.x, l.data.bawah.z, l.arah, l.yBawah - J.hS], [1, l.data.atas.x, l.data.atas.z, l.arah + PI, l.yAtas - J.hS]]) {
       taruh(tetap, `stasiun-${l.jenis}-${ujung}`, x, y, z, ry);
       if (l.jenis !== 'gondola') roda.push({ k: ambil(l.jenis === 'kursi' ? 'roda28' : 'roda16'), x, y: y + (l.jenis === 'kursi' ? 4.5 : 4.78), z, laju: l.laju / J.g });
-      const nama = l.nama.toUpperCase(), cermin = ujung ? -1 : 1;
+      const nama = t(l.nama).toUpperCase(), cermin = ujung ? -1 : 1;
       if (l.jenis === 'gondola') {
         ratakanLantai(ambil(`stasiun-gondola-${ujung}`), x, y, z, ry);
         const c = Math.cos(ry), s = Math.sin(ry);
